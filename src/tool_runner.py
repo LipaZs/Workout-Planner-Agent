@@ -34,6 +34,9 @@ def run_tool(name, args, retries=1):
     if name not in TOOLS:
         return error("UNKNOWN_TOOL", f"No tool named {name}")
 
+    # Only the user can confirm a change - never the model
+    if name == "apply_session_state" and "user_confirmed" in args:
+        return error("PERMISSION_DENIED", "Model cannot set user_confirmed directly")
     # 2. Try the tool, and try once more if the failure is temporary
     for attempt in range(retries + 1):
         try:
@@ -59,5 +62,6 @@ def run_tool(name, args, retries=1):
                 "allow_swap": False,
                 "action": "STOP_AND_REFER_TO_DOCTOR",
             }
-
+            
+    result["attempts"] = attempt + 1   # how many tries it took (for the trace)
     return result
