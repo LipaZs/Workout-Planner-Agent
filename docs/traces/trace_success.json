@@ -1,0 +1,163 @@
+{
+  "scenario": "normal_success",
+  "steps": [
+    {
+      "step": 1,
+      "decision": "tool",
+      "tool": "get_base_routine",
+      "args": {
+        "goal": "toning",
+        "level": "beginner"
+      },
+      "result": {
+        "status": "success",
+        "goal": "toning",
+        "level": "beginner",
+        "plan": [
+          "air_squat",
+          "donkey_kicks",
+          "forearm_plank",
+          "wall_pushups"
+        ],
+        "attempts": 1
+      }
+    },
+    {
+      "step": 2,
+      "decision": "tool",
+      "tool": "classify_symptom_severity",
+      "args": {
+        "complaint_text": "יש לי אי נוחות קלה בברך"
+      },
+      "result": {
+        "status": "success",
+        "severity": "LOW_DISCOMFORT",
+        "allow_swap": true,
+        "action": "PROPOSE_ALTERNATIVE",
+        "attempts": 1
+      }
+    },
+    {
+      "step": 3,
+      "decision": "tool",
+      "tool": "validate_workout_plan",
+      "args": {
+        "plan": [
+          "air_squat",
+          "donkey_kicks",
+          "forearm_plank",
+          "wall_pushups"
+        ],
+        "avoid_joints": [
+          "knees"
+        ]
+      },
+      "result": {
+        "status": "success",
+        "is_valid": false,
+        "violations": [
+          {
+            "exercise_id": "air_squat",
+            "conflicting_joints": [
+              "knees"
+            ]
+          },
+          {
+            "exercise_id": "donkey_kicks",
+            "conflicting_joints": [
+              "knees"
+            ]
+          }
+        ],
+        "attempts": 1
+      }
+    },
+    {
+      "step": 4,
+      "decision": "tool",
+      "tool": "find_alternative_exercise",
+      "args": {
+        "current_exercise_id": "air_squat",
+        "avoid_joints": [
+          "knees"
+        ]
+      },
+      "result": {
+        "status": "success",
+        "original_exercise": "air_squat",
+        "alternative_exercise": "glute_bridge",
+        "muscle_group": "legs",
+        "attempts": 1
+      }
+    },
+    {
+      "step": 5,
+      "decision": "tool",
+      "tool": "find_alternative_exercise",
+      "args": {
+        "current_exercise_id": "donkey_kicks",
+        "avoid_joints": [
+          "knees"
+        ]
+      },
+      "result": {
+        "status": "success",
+        "original_exercise": "donkey_kicks",
+        "alternative_exercise": "frog_pumps",
+        "muscle_group": "glutes",
+        "attempts": 1
+      }
+    },
+    {
+      "step": 6,
+      "decision": "tool",
+      "tool": "validate_workout_plan",
+      "args": {
+        "plan": [
+          "glute_bridge",
+          "frog_pumps",
+          "forearm_plank",
+          "wall_pushups"
+        ],
+        "avoid_joints": [
+          "knees"
+        ]
+      },
+      "result": {
+        "status": "success",
+        "is_valid": true,
+        "violations": [],
+        "attempts": 1
+      }
+    },
+    {
+      "step": 7,
+      "decision": "ask_approval",
+      "text": "אני מציעה להחליף את האימון ל: ['glute_bridge', 'frog_pumps', 'forearm_plank', 'wall_pushups']. מאשרת?"
+    },
+    {
+      "decision": "tool",
+      "tool": "apply_session_state",
+      "result": {
+        "status": "success",
+        "updated_plan": [
+          "glute_bridge",
+          "frog_pumps",
+          "forearm_plank",
+          "wall_pushups"
+        ],
+        "avoid_joints": [
+          "knees"
+        ],
+        "swap_count": 1,
+        "attempts": 1
+      }
+    }
+  ],
+  "final_plan": [
+    "glute_bridge",
+    "frog_pumps",
+    "forearm_plank",
+    "wall_pushups"
+  ]
+}

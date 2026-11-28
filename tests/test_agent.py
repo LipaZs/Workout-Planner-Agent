@@ -176,3 +176,45 @@ def test_sessions_are_separate():
     dana["avoid_joints"].append("knees")       # only Dana has a knee problem
     yossi = manager.get_session_copy("yossi")
     assert yossi["avoid_joints"] == []
+    
+    
+    # ---------- The agent loop ----------
+import agent
+
+
+def test_agent_normal_run_asks_for_approval_within_budget():
+    s = create_session_state("a1")
+    action, trace = agent.run_agent(s, "אי נוחות קלה בברך")
+    assert action["kind"] == "ask_approval"
+    assert len(trace) <= agent.MAX_STEPS
+    assert s["current_plan"] == []          # nothing changed before approval
+
+
+def test_agent_severe_pain_stops_and_refers_to_doctor():
+    s = create_session_state("a2")
+    action, trace = agent.run_agent(s, "כאב חד בברך")
+    assert action["kind"] == "final"
+    used_tools = [t.get("tool") for t in trace]
+    assert "find_alternative_exercise" not in used_tools
+
+
+def test_agent_unclear_message_asks_a_question():
+    s = create_session_state("a3")
+    action, trace = agent.run_agent(s, "לא נוח לי")
+    assert action["kind"] == "clarify"
+
+
+def test_agent_user_says_no_plan_does_not_change():
+    s = create_session_state("a4")
+    agent.run_agent(s, "אי נוחות קלה בברך")
+    agent.handle_approval(s, "לא, אני לא מאשרת")
+    assert s["current_plan"] == []
+
+
+def test_agent_user_says_yes_plan_is_safe():
+    s = create_session_state("a5")
+    agent.run_agent(s, "אי נוחות קלה בברך")
+    agent.handle_approval(s, "כן")
+    check = run_tool("validate_workout_plan",
+                     {"plan": s["current_plan"], "avoid_joints": ["knees"]})
+    assert check["is_valid"] == True
