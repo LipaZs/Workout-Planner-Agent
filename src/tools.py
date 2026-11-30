@@ -305,3 +305,50 @@ def apply_session_state(
         "avoid_joints": list(state["avoid_joints"]),
         "swap_count": state["swap_count"],
     }
+
+
+# ---------------------------------------------------------------
+# Tool contracts: name, description, input schema, output schema
+# ---------------------------------------------------------------
+TOOL_CONTRACTS = {
+    "get_base_routine": {
+        "description": "Builds a base workout: one exercise per muscle group, "
+                       "for the given level, without exercises that load avoid_joints.",
+        "input": {"goal": str, "level": str, "avoid_joints": list},
+        "required": [],
+        "output": {"status": "success | permanent_error", "goal": "str",
+                   "level": "beginner | intermediate", "plan": "list of 4 exercise ids"},
+    },
+    "classify_symptom_severity": {
+        "description": "Decides how serious a complaint is. Anything unclear goes to a doctor.",
+        "input": {"complaint_text": str},
+        "required": ["complaint_text"],
+        "output": {"status": "success", "severity":
+                   "LOW_DISCOMFORT | MODERATE_PAIN | SEVERE_OR_UNCERTAIN",
+                   "allow_swap": "bool", "action": "str"},
+    },
+    "find_alternative_exercise": {
+        "description": "Finds a replacement exercise for the same muscle group "
+                       "that does not load avoid_joints.",
+        "input": {"current_exercise_id": str, "avoid_joints": list},
+        "required": ["current_exercise_id", "avoid_joints"],
+        "output": {"status": "success | permanent_error", "original_exercise": "str",
+                   "alternative_exercise": "str", "muscle_group": "str"},
+    },
+    "validate_workout_plan": {
+        "description": "Checks every exercise in a plan against avoid_joints, "
+                       "using only the structured 'strains' field.",
+        "input": {"plan": list, "avoid_joints": list},
+        "required": ["plan", "avoid_joints"],
+        "output": {"status": "success | permanent_error", "is_valid": "bool",
+                   "violations": "list of {exercise_id, ...}"},
+    },
+    "apply_session_state": {
+        "description": "Saves a new plan into the session. Needs a real user confirmation "
+                       "in the state (never from the model).",
+        "input": {"state": dict, "new_plan": list, "new_avoid_joints": list, "is_swap": bool},
+        "required": ["state", "new_plan", "new_avoid_joints"],
+        "output": {"status": "success | permanent_error", "updated_plan": "list",
+                   "avoid_joints": "list", "swap_count": "int"},
+    },
+}
