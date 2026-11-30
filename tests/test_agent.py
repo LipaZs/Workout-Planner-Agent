@@ -218,3 +218,38 @@ def test_agent_user_says_yes_plan_is_safe():
     check = run_tool("validate_workout_plan",
                      {"plan": s["current_plan"], "avoid_joints": ["knees"]})
     assert check["is_valid"] == True
+    
+    
+    # ---------- Contracts and time limit ----------
+import time
+
+
+def test_every_tool_has_a_full_contract():
+    for name in tool_runner.TOOLS:
+        contract = tool_runner.TOOL_CONTRACTS[name]
+        for field in ("description", "input", "required", "output"):
+            assert field in contract
+
+
+def test_missing_argument_is_rejected_before_running():
+    r = run_tool("find_alternative_exercise", {"avoid_joints": ["knees"]})
+    assert r["error_type"] == "INVALID_ARGUMENTS"
+
+
+def test_slow_tool_hits_time_limit():
+    real_tool = tool_runner.TOOLS["get_base_routine"]
+    old_limit = tool_runner.TIMEOUT_SECONDS
+
+    def slow_tool(**args):          # MOCK: a tool that is too slow
+        time.sleep(0.5)
+        return real_tool(**args)
+
+    tool_runner.TOOLS["get_base_routine"] = slow_tool
+    tool_runner.TIMEOUT_SECONDS = 0.1
+    try:
+        r = run_tool("get_base_routine", {"goal": "toning", "level": "beginner"})
+    finally:
+        tool_runner.TOOLS["get_base_routine"] = real_tool
+        tool_runner.TIMEOUT_SECONDS = old_limit
+    assert r["error_type"] == "TEMPORARY_FAILURE"
+    assert r["attempts"] == 2       # tried, timed out, tried again, gave up
