@@ -52,6 +52,8 @@ Explicit session state (`src/state.py`) is isolated per `session_id` via `Sessio
 }
 ```
 
+* **Why this schema:** everything needed for a safe decision is kept in structured fields, not only in free text. This lets the code check conditions (e.g. approval) without trusting the model. `profile_id` is a synthetic test profile only (no personal data). `step_count` and `swap_count` support the step budget and the swap limit.
+
 - **State Mutation Guard:** During `run_agent()`, the proposed plan is staged only in `state["pending_plan"]`. `current_plan` remains unchanged until `handle_approval()` receives an exact approval (`"כן"`, `"מאשרת"`, `"כן, מאשרת"` or `"yes"`). Only then does the **code** (not the model) set `user_confirmed = True`, run `apply_session_state`, and reset the flag. Any other answer (e.g. `"לא, אני לא מאשרת"`) discards the pending plan.
 - **Isolation proof:** `test_sessions_are_separate` shows that a change in one session does not affect another.
 
