@@ -86,6 +86,7 @@ def run_agent(state, user_message):
     trace = []
 
     for step in range(1, MAX_STEPS + 1):
+        state["step_count"] = step
         action = mock_model(state, user_message, obs)
 
         # The loop stops on: a final answer, a question, or a request for approval
