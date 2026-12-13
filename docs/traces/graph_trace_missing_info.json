@@ -1,0 +1,23 @@
+{
+  "path": "missing_info_interrupt_resume",
+  "interrupt_question": {
+    "question": "באיזה מפרק את מרגישה אי נוחות?"
+  },
+  "trace": [
+    "CLASSIFY:MISSING_INFO",
+    "ASK_USER:USER_REPLIED",
+    "CLASSIFY:PROCEED",
+    "PLAN:PLAN_READY",
+    "EXECUTE:STEP_OK",
+    "EXECUTE:STEP_OK",
+    "EXECUTE:NEEDS_APPROVAL",
+    "AWAIT_APPROVAL:APPROVED",
+    "APPLY_PLAN:APPLIED",
+    "RESPOND:ANSWER_SENT"
+  ],
+  "user_texts": [
+    "יש לי אי נוחות קלה",
+    "בברך"
+  ],
+  "status": "DONE"
+}

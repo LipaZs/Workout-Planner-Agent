@@ -1,0 +1,77 @@
+{
+  "path": "success",
+  "stream_updates": [
+    {
+      "classify": [
+        "step_count",
+        "symptom_severity",
+        "avoid_joints",
+        "question",
+        "results",
+        "event",
+        "trace"
+      ]
+    },
+    {
+      "plan": [
+        "plan",
+        "cursor",
+        "event",
+        "trace"
+      ]
+    },
+    {
+      "execute": [
+        "step_count",
+        "current_plan",
+        "cursor",
+        "results",
+        "done_calls",
+        "event",
+        "trace"
+      ]
+    },
+    {
+      "execute": [
+        "step_count",
+        "pending_plan",
+        "cursor",
+        "results",
+        "done_calls",
+        "event",
+        "trace"
+      ]
+    },
+    {
+      "execute": [
+        "step_count",
+        "cursor",
+        "results",
+        "done_calls",
+        "question",
+        "event",
+        "trace"
+      ]
+    },
+    {
+      "__interrupt__": "<interrupt>"
+    }
+  ],
+  "trace": [
+    "CLASSIFY:PROCEED",
+    "PLAN:PLAN_READY",
+    "EXECUTE:STEP_OK",
+    "EXECUTE:STEP_OK",
+    "EXECUTE:NEEDS_APPROVAL",
+    "AWAIT_APPROVAL:APPROVED",
+    "APPLY_PLAN:APPLIED",
+    "RESPOND:ANSWER_SENT"
+  ],
+  "status": "DONE",
+  "final_plan": [
+    "glute_bridge",
+    "frog_pumps",
+    "forearm_plank",
+    "wall_pushups"
+  ]
+}

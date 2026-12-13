@@ -1,0 +1,109 @@
+{
+  "path": "transient_error_retry",
+  "trace": [
+    "CLASSIFY:PROCEED",
+    "PLAN:PLAN_READY",
+    "EXECUTE:STEP_OK",
+    "EXECUTE:STEP_OK",
+    "EXECUTE:NEEDS_APPROVAL",
+    "AWAIT_APPROVAL:APPROVED",
+    "APPLY_PLAN:APPLIED",
+    "RESPOND:ANSWER_SENT"
+  ],
+  "status": "DONE",
+  "results": [
+    {
+      "tool": "classify_symptom_severity",
+      "result": {
+        "status": "success",
+        "severity": "LOW_DISCOMFORT",
+        "allow_swap": true,
+        "action": "PROPOSE_ALTERNATIVE",
+        "attempts": 1
+      }
+    },
+    {
+      "tool": "get_base_routine",
+      "result": {
+        "status": "success",
+        "goal": "toning",
+        "level": "beginner",
+        "plan": [
+          "air_squat",
+          "donkey_kicks",
+          "forearm_plank",
+          "wall_pushups"
+        ],
+        "attempts": 1
+      }
+    },
+    {
+      "tool": "validate_workout_plan",
+      "result": {
+        "status": "success",
+        "is_valid": false,
+        "violations": [
+          {
+            "exercise_id": "air_squat",
+            "conflicting_joints": [
+              "knees"
+            ]
+          },
+          {
+            "exercise_id": "donkey_kicks",
+            "conflicting_joints": [
+              "knees"
+            ]
+          }
+        ],
+        "attempts": 1
+      }
+    },
+    {
+      "tool": "find_alternative_exercise",
+      "result": {
+        "status": "success",
+        "original_exercise": "air_squat",
+        "alternative_exercise": "glute_bridge",
+        "muscle_group": "legs",
+        "attempts": 2
+      }
+    },
+    {
+      "tool": "find_alternative_exercise",
+      "result": {
+        "status": "success",
+        "original_exercise": "donkey_kicks",
+        "alternative_exercise": "frog_pumps",
+        "muscle_group": "glutes",
+        "attempts": 1
+      }
+    },
+    {
+      "tool": "validate_workout_plan",
+      "result": {
+        "status": "success",
+        "is_valid": true,
+        "violations": [],
+        "attempts": 1
+      }
+    },
+    {
+      "tool": "apply_session_state",
+      "result": {
+        "status": "success",
+        "updated_plan": [
+          "glute_bridge",
+          "frog_pumps",
+          "forearm_plank",
+          "wall_pushups"
+        ],
+        "avoid_joints": [
+          "knees"
+        ],
+        "swap_count": 1,
+        "attempts": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "path": "budget_exhausted",
+  "trace": [
+    "CLASSIFY:PROCEED",
+    "PLAN:PLAN_READY",
+    "EXECUTE:STEP_OK",
+    "EXECUTE:BUDGET_EXHAUSTED",
+    "STOPPED_BUDGET"
+  ],
+  "step_count": 2,
+  "max_steps": 2,
+  "status": "STOPPED_BUDGET"
+}
