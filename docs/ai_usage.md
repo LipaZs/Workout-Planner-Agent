@@ -1,8 +1,68 @@
-# AI Usage Appendix – Milestone 1
-**Project:** Workout Planner Agent
+# AI Usage Appendix
+**Project:** Workout Planner Agent  
 **Submitted by:** Lipaz Sanker Gruman & Shani Haimovich
 
 ---
+
+# Milestone 2
+
+## Part A: Lipaz Sanker Gruman
+
+| | |
+|---|---|
+| **Tools and models** | Google Gemini (Gemini App) |
+| **Dates** | 10.12.2026 – 14.12.2026 |
+| **Purpose** | Designing typed state schemas with reducers (`TypedDict`), translating the agent loop into a LangGraph `StateGraph` with `interrupt()` / `Command(resume=...)`, writing the automated graph test suite, and updating `README.md` |
+
+### Main prompts
+- "How do we convert our Milestone 1 plain-Python loop (`agent.py`) into a LangGraph `StateGraph` while keeping `run_tool()` and all 5 domain tools unchanged?"
+- "Add `TypedDict` schemas (`SessionState` and `WorkoutGraphState` with `operator.add` reducers) in `src/state.py` to address the Milestone 1 feedback."
+- "Write `pytest` tests in `tests/test_graph.py` covering the 4 required paths (success, missing info interrupt/resume, transient error retry, and step budget exhaustion), medical escalation, rejection, thread isolation, and `recursion_limit`."
+
+### Parts integrated into the project
+| File | What was integrated | Source |
+|---|---|---|
+| `requirements.txt` | Pinned `langgraph`, `langchain-core`, and `pydantic` versions | Gemini |
+| `src/state.py` | `SessionState` and `WorkoutGraphState` (`TypedDict` with `Annotated[..., operator.add]` reducers) + `create_graph_state` | Gemini |
+| `src/graph.py` | LangGraph `StateGraph`, conditional routing maps, `interrupt()` / `Command(resume=...)` nodes, and 4-path trace generator | Gemini |
+| `tests/test_graph.py` | 8 automated graph tests covering all required paths, thread isolation, and safety boundaries | Gemini |
+| `README.md` | Updated repository structure and Milestone 2 execution instructions | Gemini |
+
+### Corrections and checks performed
+- **Local execution and test verification:** ran `python src/graph.py` to generate all 4 trace files in `docs/traces/` and verified `python -m pytest -v` locally (35 passing tests: 27 Milestone 1 + 8 Milestone 2 graph tests).
+- **No side effects before `interrupt()`:** verified that `ask_user_node` and `await_approval_node` perform no state mutations or tool writes prior to calling `interrupt()`, ensuring safe re-execution upon `Command(resume=...)`.
+- **Clean contribution split & formatting:** stopped code edits after `tests/test_graph.py` so Shani could author the Milestone 2 documentation and Colab updates independently, and fixed a missing closing code fence in `README.md` before pushing.
+
+---
+
+## Part B: Shani Haimovich
+
+| | |
+|---|---|
+| **Tools and models** | Claude (Anthropic, Claude Opus 5.5) – main tool; Gemini (Google) – for verification and notebook formatting |
+| **Dates** | 12.12.2026 – 14.12.2026 |
+| **Purpose** | Writing the Milestone 2 technical documentation (`docs/milestone2.md`), the one-page progress report (`docs/progress_report.md`), and updating the Google Colab demo notebook (`workout_agent_demo.ipynb`) |
+
+### Main prompts
+- "Generate the Mermaid diagram directly from `build_workout_graph().get_graph().draw_mermaid()` and write a clear comparison between our Milestone 1 loop and Milestone 2 LangGraph implementation."
+- "Draft a concise one-page progress report covering all 8 required sections, including how we addressed the Milestone 1 feedback on typed state schemas."
+- "Add Colab notebook cells demonstrating the 4 trace outputs, `stream_mode='updates'`, `interrupt()` / `Command(resume=...)`, and `thread_id` isolation."
+
+### Parts integrated into the project
+| File | What was integrated | Source |
+|---|---|---|
+| `docs/milestone2.md` | Architecture overview, auto-generated Mermaid graph diagram, node/tool table, reducer explanation, 4 paths summary, and Milestone 1 vs. 2 comparison | Claude |
+| `docs/progress_report.md` | One-page progress report covering proposal alignment, Milestone 1 feedback fixes, tool table, remaining lessons 6–9 plan, risks, and team contributions | Claude |
+| `workout_agent_demo.ipynb` | Cells 7–12 demonstrating `src/graph.py`, trace inspection, `stream_mode="updates"`, stop/resume, `thread_id` isolation, and Mermaid output | Claude & Gemini |
+
+### Corrections and checks performed
+- **Code-to-documentation accuracy:** verified that every node name (`classify`, `ask_user`, `plan`, `execute`, `await_approval`, `apply_plan`, `respond`, `refer_doctor`, `failed`, `stopped_budget`), event label, trace file name, and output plan (`["glute_bridge", "frog_pumps", "forearm_plank", "wall_pushups"]`) in `docs/milestone2.md` and `docs/progress_report.md` comes directly from actual code execution.
+- **Notebook clarity and end-to-end run:** added section headers separating Milestone 1 and Milestone 2 cells in `workout_agent_demo.ipynb` and verified clean top-to-bottom execution in Google Colab (`Runtime -> Run all`) with no API key required.
+
+---
+---
+
+# Milestone 1
 
 ## Part A: Shani Haimovich
 
