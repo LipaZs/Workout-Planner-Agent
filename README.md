@@ -3,9 +3,9 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/LipaZs/Workout-Planner-Agent/blob/main/workout_agent_demo.ipynb)
 
 **Submitted by:** Lipaz Sanker Gruman & Shani Haimovich  
-**Course:** AI Agents — Milestone 1 (2026–2027)
+**Course:** AI Agents — Milestone 2 (2026–2027)
 
-Knee-safe home workout planner agent with dynamic exercise substitution, structured joint-load validation, explicit session state management, and human-in-the-loop approval before modifying workout plans.
+Knee-safe home workout planner agent orchestrated with **LangGraph** (`StateGraph`), featuring typed state schemas with reducers, conditional routing, `interrupt()` / `Command(resume=...)` human-in-the-loop flows, thread-isolated checkpointing, and structured joint-load validation.
 
 ---
 
@@ -14,23 +14,31 @@ Knee-safe home workout planner agent with dynamic exercise substitution, structu
 ```text
 Workout-Planner-Agent/
 ├── data/
-│   └── exercises_db.json                # Structured exercise catalog (30 exercises, includes prompt-injection test case)
+│   └── exercises_db.json                    # Structured exercise catalog (30 exercises, includes prompt-injection test case)
 ├── docs/
-│   ├── milestone1.md                    # Architecture, state schema, context comparison & contribution table
-│   ├── ai_usage.md                      # AI usage transparency appendix
+│   ├── milestone1.md                        # Milestone 1 architecture, state schema & context comparison
+│   ├── milestone2.md                        # Milestone 2 LangGraph documentation, Mermaid diagram & comparison
+│   ├── progress_report.md                   # One-page project progress report & Milestone 1 feedback changes
+│   ├── ai_usage.md                          # AI usage transparency appendix
 │   └── traces/
-│       ├── trace_success.json           # Recorded agent trace: normal flow up to user approval
-│       └── trace_transient_failure.json # Recorded agent trace: transient TimeoutError retry & recovery
+│       ├── trace_success.json               # Milestone 1 trace: normal flow up to user approval
+│       ├── trace_transient_failure.json     # Milestone 1 trace: transient TimeoutError retry & recovery
+│       ├── graph_trace_success.json         # Milestone 2 trace: existing data success path + stream updates
+│       ├── graph_trace_missing_info.json    # Milestone 2 trace: missing joint interrupt() & Command(resume=...)
+│       ├── graph_trace_transient_error.json # Milestone 2 trace: transient tool failure retry & recovery
+│       └── graph_trace_budget_exhausted.json# Milestone 2 trace: step budget exhaustion (STOPPED_BUDGET)
 ├── src/
-│   ├── tools.py                         # 5 domain tools + explicit TOOL_CONTRACTS
-│   ├── tool_runner.py                   # Safe tool wrapper (contract check, permission guard, timeout & retry)
-│   ├── state.py                         # Explicit session state schema, isolation manager & context builders
-│   ├── agent.py                         # Step-budgeted agent loop (MAX_STEPS = 8) & trace generator
-│   └── compare_context.py               # Full history vs. compact state context comparison experiment
+│   ├── tools.py                             # 5 domain tools + explicit TOOL_CONTRACTS
+│   ├── tool_runner.py                       # Safe tool wrapper (contract check, permission guard, timeout & retry)
+│   ├── state.py                             # TypedDict schemas (SessionState, WorkoutGraphState with reducers) & session isolation
+│   ├── agent.py                             # Milestone 1 plain-Python agent loop (MAX_STEPS = 8)
+│   ├── graph.py                             # Milestone 2 LangGraph StateGraph orchestration, interrupt/resume & trace generator
+│   └── compare_context.py                   # Full history vs. compact state context comparison experiment
 ├── tests/
-│   └── test_agent.py                    # Automated test suite (27 tests covering tools, contracts, state & agent loop)
-├── workout_agent_demo.ipynb             # End-to-end Google Colab notebook
-├── requirements.txt                     # Pinned Python dependencies
+│   ├── test_agent.py                        # Milestone 1 test suite (27 tests)
+│   └── test_graph.py                        # Milestone 2 LangGraph test suite (8 tests: 4 paths, interrupt/resume, thread isolation)
+├── workout_agent_demo.ipynb                 # End-to-end Google Colab notebook (Milestone 1 & Milestone 2)
+├── requirements.txt                         # Pinned Python & LangGraph dependencies
 └── README.md
 ```
 
@@ -56,17 +64,18 @@ The notebook runs end-to-end in a clean Colab environment using the built-in moc
    pip install -r requirements.txt
    ```
 
-3. **Run all automated tests (27 tests):**
+3. **Run all automated tests (35 tests: 27 Milestone 1 + 8 Milestone 2 graph tests):**
    ```bash
    python -m pytest -v
    ```
 
-4. **Run the agent loop and generate execution traces:**
+4. **Run the Milestone 2 LangGraph orchestration and generate the 4 execution traces:**
    ```bash
-   python src/agent.py
+   python src/graph.py
    ```
 
-5. **Run the context comparison (`full` vs. `compact`):**
+5. **Run the Milestone 1 baseline loop and context comparison (full vs. compact):**
    ```bash
+   python src/agent.py
    python src/compare_context.py
    ```
